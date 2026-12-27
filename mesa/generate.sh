@@ -44,7 +44,10 @@ export LD_LIBRARY_PATH="${n2s}/target/release:${sysroot}/lib"
     --aosp-path "${aosp}" --ext-proj-path "${here}/project.rs" --copy-to-aosp ${N2S_ARGS:-})
 
 # The APEXes: one for EGL and the Gallium drivers, one for the Vulkan drivers.
+# (Their Android.bp files are templates here, under another name: this
+# repository is in the AOSP tree too, and Soong would read them twice.)
 cp -r "${here}/apex/egl" "${tree}/apex/egl"
+mv "${tree}/apex/egl/Android.bp.in" "${tree}/apex/egl/Android.bp"
 drivers="$(grep -o -E 'name: "mesa3d-steller_vulkan_[a-z]+"' "${tree}/Android.bp" | grep -o -E '[a-z_0-9-]+"$' | tr -d '"' | sort)"
 if [ -n "${drivers}" ]; then
     mkdir -p "${tree}/apex/vulkan"

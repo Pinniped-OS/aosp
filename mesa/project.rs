@@ -244,6 +244,12 @@ cc_defaults {{
         "libdrm_headers",
         "libnativebase_headers",
     ],
+    // For their headers, wherever a source includes them: which libraries
+    // do is decided by rule in project.rs, and a rule can miss one.
+    shared_libs: [
+        "liblog",
+        "libz",
+    ],
     product_variables: {{
         platform_sdk_version: {{
             cflags: ["-DANDROID_API_LEVEL=%d"],
