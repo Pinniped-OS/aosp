@@ -22,7 +22,7 @@ parts that can run without AOSP have been run:
 | Mesa: configure, compile with the NDK, generate `Android.bp` and APEXes, both architectures | Yes ([mesa/README.md](mesa/README.md)) |
 | Mesa built by Soong | No |
 | The product (`lunch`, `m`) | No |
-| `scripts/sync.sh`, `build.sh` as a whole, `export-root.sh` | No |
+| `scripts/sync.sh`, `build.sh` as a whole, `export-root.sh` | No (its layer packing has, in the factory's importer) |
 | The factory's image build, installer and boot test | Yes, with AOSP's Cuttlefish build standing in for this product |
 
 So the first build is the first test, and it will find mistakes here:
@@ -66,8 +66,12 @@ is a kernel, firmware and a kernel command line in the factory.
 ```sh
 scripts/sync.sh /srv/aosp
 scripts/build.sh /srv/aosp x86_64 userdebug
-scripts/export-root.sh /srv/aosp x86_64 localhost/steller-android:x86_64
+scripts/export-root.sh /srv/aosp x86_64 localhost/steller a17
 ```
+
+The result is three images, each partition a layer: `localhost/steller:a17`
+and its two halves, `-base` and `-hardware`. `STELLER_ONLY=hardware` builds
+the second alone, for a seal on a prebuilt base: [docs/layers.md](docs/layers.md).
 
 `build.sh` generates Mesa's build files for the architecture first. Then,
 in the factory, the spike's Containerfile takes the exported image as

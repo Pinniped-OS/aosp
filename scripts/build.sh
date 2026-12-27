@@ -10,6 +10,10 @@
 # STELLER_NO_CLC=1 leaves out the Intel and Panfrost drivers, and with them
 # the need for LLVM on the host. STELLER_REGENERATE_MESA=1 generates Mesa's
 # build files again even when they are for this architecture already.
+#
+# STELLER_ONLY=hardware builds the vendor partition and nothing else, for a
+# seal whose other half (system, system_ext, product) comes prebuilt:
+# docs/layers.md. Not run either.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -45,4 +49,8 @@ set +eu
 source build/envsetup.sh
 lunch "steller_${arch}-trunk_staging-${variant}"
 set -eu
-m -j"$(nproc)"
+case "${STELLER_ONLY:-}" in
+    "") m -j"$(nproc)" ;;
+    hardware) m -j"$(nproc)" vendorimage ;;
+    *) echo "Unknown STELLER_ONLY=${STELLER_ONLY}" >&2; exit 1 ;;
+esac
