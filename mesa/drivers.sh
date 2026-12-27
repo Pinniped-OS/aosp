@@ -5,9 +5,9 @@
 # virgl and softpipe are for QEMU and for machines with no driver of their
 # own. LLVM is off, so there is no llvmpipe.
 #
-# STELLER_CLC=1 adds the drivers whose build runs Mesa's OpenCL compiler
-# (Intel and Panfrost). They need mesa_clc and vtn_bindgen2, built for the
-# build host from the same Mesa source, on PATH.
+# With STELLER_CLC set (to the directory of the host tools, see
+# gen-ninja.sh), adds the drivers whose build runs Mesa's OpenCL compiler:
+# Intel and Panfrost.
 steller_drivers() {
     CLC_OPTIONS=()
     case "$1" in

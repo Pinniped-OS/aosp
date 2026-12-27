@@ -24,7 +24,9 @@ mkdir -p "$(dirname "${build}")"
 ANDROID_PLATFORM="${platform}" NDK_PATH="${ndk}" ARCH="${arch}" \
     envsubst < "${here}/cross.template" > "${cross}"
 
-meson setup \
+# STELLER_CLC names the directory holding the host's mesa_clc, vtn_bindgen2
+# and panfrost_compile (build-clc.sh), and adds the drivers that need them.
+PATH="${STELLER_CLC:+${STELLER_CLC}:}${PATH}" meson setup \
     --cross-file "${cross}" \
     --libdir lib64 \
     --sysconfdir=/system/vendor/etc \

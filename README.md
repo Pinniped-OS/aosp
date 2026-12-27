@@ -19,7 +19,7 @@ correct it. What is known to be missing:
 - **Mesa in the build.** Its Android build files can be generated, and
   Mesa compiles for Android with the NDK on both architectures
   ([mesa/README.md](mesa/README.md)). They aren't in the manifest yet, and
-  Soong hasn't built them. Intel and Panfrost drivers are still to add.
+  Soong hasn't built them.
 - Audio, Bluetooth, sensors, health and codecs in the hardware layer.
 - Policy: the spike's rules, and a domain for bootc
   ([steller/sepolicy](steller/sepolicy/README.md)).

@@ -14,6 +14,7 @@ a second architecture.
 | File | What |
 |---|---|
 | `drivers.sh` | Which drivers, per architecture |
+| `build-clc.sh` | Builds Mesa's OpenCL tools for the build host, which the Intel and Panfrost drivers run while they build |
 | `gen-ninja.sh` | Configures Mesa with the NDK |
 | `project.rs` | The translation, as an external project for ninja-to-soong |
 | `apex/` | The vendor APEXes: one for EGL and the Gallium drivers, one per Vulkan driver |
@@ -27,10 +28,17 @@ NDK r30 and API level 37:
 | | aarch64 | x86_64 |
 |---|---|---|
 | Configures and builds with the NDK | Yes | Yes |
-| Gallium drivers | virgl, softpipe, freedreno, v3d, vc4, lima, etnaviv | virgl, softpipe |
-| Vulkan drivers | freedreno (turnip), broadcom | amd (radv) |
-| `Android.bp` generated | Yes | Yes |
+| Gallium drivers | virgl, softpipe, freedreno, v3d, vc4, lima, etnaviv, panfrost | virgl, softpipe, iris, crocus |
+| Vulkan drivers | freedreno (turnip), broadcom (v3dv), panfrost (panvk) | intel (anv), radeon (radv) |
+| `Android.bp` generated | Yes, about 15,000 lines | Yes, about 21,000 lines |
+| Generated sources | 115 MB | 214 MB |
 | Built by Soong, in an AOSP tree | **No** | **No** |
+
+The host tools were built against Ubuntu 24.04's LLVM 20.
+
+What the OpenCL compiler produces is committed with the other generated
+sources, so the AOSP build needs neither LLVM nor the host tools. It also
+means those files are only as current as the last run of `generate.sh`.
 
 So the drivers compile for Android, and the build files are what the tool
 makes of a real build graph. Whether Soong accepts them is not known. The
@@ -40,10 +48,6 @@ Raspberry Pi project lists them one by one from experience.
 
 ## What is missing
 
-- **Intel (iris, crocus, anv) and Panfrost (panfrost, panvk).** Their build
-  runs Mesa's OpenCL compiler, which needs LLVM. With `STELLER_CLC=1`,
-  `drivers.sh` adds them and expects `mesa_clc` and `vtn_bindgen2`, built
-  for the build host from the same Mesa source, on `PATH`. Not tried.
 - **radeonsi** needs libelf at configure time.
 - **llvmpipe** needs LLVM for the target. Software rendering is softpipe,
   which is slow. Enough for a first picture in QEMU, not for use.
@@ -71,12 +75,18 @@ it and `device.mk` doesn't list the APEXes.
 
 ```sh
 git clone https://github.com/google/ninja-to-soong && (cd ninja-to-soong && cargo build --release)
+mesa/build-clc.sh /srv/aosp/external/mesa3d-steller-x86_64 /srv/mesa-clc
+export STELLER_CLC=/srv/mesa-clc/bin
 mesa/generate.sh aarch64 /srv/aosp ninja-to-soong
 mesa/generate.sh x86_64 /srv/aosp ninja-to-soong
 ```
 
+Without `STELLER_CLC`, the Intel and Panfrost drivers are left out and the
+host needs no LLVM.
+
 Needs Rust, meson, ninja, ccache, pkg-config, bison, flex, glslang,
-Python's mako, yaml and packaging, and network access for the NDK and for
+Python's mako, yaml and packaging; for `build-clc.sh` also LLVM and Clang
+development files, libclc, the LLVM SPIR-V translator and SPIRV-Tools; and network access for the NDK and for
 Mesa's libdrm and expat subprojects. `<aosp>/external/mesa3d-steller-<arch>`
 only has to hold the Mesa source; nothing else of AOSP is read.
 

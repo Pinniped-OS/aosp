@@ -9,7 +9,7 @@ factory; a generic UEFI machine chooses at boot from its DRM driver's name.
 |---|---|---|
 | Composer | `drm_hwcomposer` | In the manifest (Raspberry Vanilla's fork, pinned). In `device.mk`. |
 | Allocator | minigbm, `gbm_mesa` backend | In the manifest (Raspberry Vanilla's fork, pinned). In `device.mk`. |
-| GL and Vulkan | Mesa, translated for Soong: see [mesa/README.md](../mesa/README.md) | Build files generated for both architectures; not built by Soong yet, and not in the manifest. Intel, Panfrost and radeonsi still to add. |
+| GL and Vulkan | Mesa, translated for Soong: see [mesa/README.md](../mesa/README.md) | Build files generated for both architectures; not built by Soong yet, and not in the manifest. radeonsi still to add. |
 | Wi-Fi | AOSP's HAL, `wpa_supplicant` on nl80211 | In `device.mk`. |
 | KeyMint, Gatekeeper | AOSP's software implementations | In `device.mk`. |
 | Power, thermal, USB | AOSP's defaults | In `device.mk`. |
