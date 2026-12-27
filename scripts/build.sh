@@ -3,13 +3,40 @@
 #
 #   scripts/build.sh <aosp-dir> <x86_64|arm64> [user|userdebug]
 #
-# Needs what AOSP needs: a 64-bit Linux host, about 400 GB of disk and 64 GB
-# of memory. Not run yet.
+# Needs what AOSP needs (a 64-bit Linux host, about 400 GB of disk and 64 GB
+# of memory) and what Mesa's generation needs (docs/builder.md). Not run yet
+# as a whole: the Mesa step has been, on its own.
+#
+# STELLER_NO_CLC=1 leaves out the Intel and Panfrost drivers, and with them
+# the need for LLVM on the host. STELLER_REGENERATE_MESA=1 generates Mesa's
+# build files again even when they are for this architecture already.
 set -euo pipefail
 
-aosp="${1:?usage: build.sh <aosp-dir> <x86_64|arm64> [user|userdebug]}"
+here="$(cd "$(dirname "$0")/.." && pwd)"
+aosp="$(realpath "${1:?usage: build.sh <aosp-dir> <x86_64|arm64> [user|userdebug]}")"
 arch="${2:?which architecture}"
 variant="${3:-userdebug}"
+case "${arch}" in
+    x86_64) mesa_arch=x86_64 ;;
+    arm64) mesa_arch=aarch64 ;;
+    *) echo "Unknown architecture ${arch}" >&2; exit 1 ;;
+esac
+
+# Mesa's Android build files, for this architecture (mesa/README.md).
+mesa="${aosp}/external/mesa3d-steller"
+export N2S_TMP_PATH="${N2S_TMP_PATH:-${aosp}/out/steller-mesa}"
+if [ "$(cat "${mesa}/.steller-arch" 2> /dev/null)" != "${mesa_arch}" ] || [ -n "${STELLER_REGENERATE_MESA:-}" ]; then
+    if [ -z "${STELLER_NO_CLC:-}" ] && [ -z "${STELLER_CLC:-}" ]; then
+        clc="${N2S_TMP_PATH}/clc"
+        if [ ! -x "${clc}/bin/mesa_clc" ]; then
+            [ -n "${LLVM_BIN:-}" ] || ! [ -d /usr/lib/llvm-20/bin ] || export LLVM_BIN=/usr/lib/llvm-20/bin
+            mkdir -p "${N2S_TMP_PATH}"
+            "${here}/mesa/build-clc.sh" "${mesa}" "${clc}"
+        fi
+        export STELLER_CLC="${clc}/bin"
+    fi
+    "${here}/mesa/generate.sh" "${mesa_arch}" "${aosp}"
+fi
 
 cd "${aosp}"
 # AOSP's setup script isn't written for these.

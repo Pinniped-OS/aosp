@@ -10,7 +10,3 @@ PRODUCT_BRAND := Pinniped
 PRODUCT_MODEL := Steller (x86_64)
 PRODUCT_MANUFACTURER := Pinniped OS
 
-# Mesa for this architecture: its own tree and Soong namespace (mesa/README.md).
-# Off until that tree is in the manifest.
-# PRODUCT_SOONG_NAMESPACES += external/mesa3d-steller-x86_64
-# PRODUCT_PACKAGES += com.android.hardware.egl.mesa

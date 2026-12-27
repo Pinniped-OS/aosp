@@ -1,0 +1,5 @@
+# Nothing for init to mount: the factory's initramfs has put the sealed
+# root, /data and /metadata in place before init starts. There is no
+# first-stage mount, no dynamic partitions and no verified boot. init does
+# want at least one entry, to decide that /data is not encrypted.
+/dev/block/zram0 none swap defaults zramsize=25%

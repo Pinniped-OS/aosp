@@ -1,0 +1,7 @@
+# Wi-Fi
+ro.boot.wificountrycode=00
+wifi.direct.interface=p2p-dev-wlan0
+wifi.interface=wlan0
+
+# The kernel's network interface names are kept.
+ro.vendor.disable_rename_eth0=1

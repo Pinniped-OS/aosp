@@ -5,7 +5,7 @@
   repository in as device/pinniped.
 
   Every revision is a commit, never a branch, so a sync is repeatable.
-  Nothing here has been synced or built yet: see README.md.
+  Not synced as a whole yet: see README.md.
 -->
 <manifest>
   <remote name="github" fetch="https://github.com/" />
@@ -26,10 +26,16 @@
            revision="845943676c6342d3fe65320b3e0629d6e37a5344" upstream="android-17.0" />
 
   <!--
-    Mesa: not here yet. mesa/ in this repository generates its Android build
-    files, one tree per architecture. They need a repository to live in:
-
-    <project path="external/mesa3d-steller-aarch64" name="Pinniped-OS/mesa" remote="github" revision="..." />
-    <project path="external/mesa3d-steller-x86_64" name="Pinniped-OS/mesa" remote="github" revision="..." />
+    Mesa. AOSP's external/mesa3d stays, for whatever else uses it; this is a
+    second tree with the drivers for real GPUs. The source is Mesa 26.3.3 as
+    Raspberry Vanilla's fork has it (plain Mesa plus the build files it
+    generated for the Pi, which mesa/generate.sh replaces with ours before
+    each build). ninja-to-soong, the generator, is Raspberry Vanilla's fork
+    too, in the place of AOSP's copy: the one this was developed against.
   -->
+  <project path="external/mesa3d-steller" name="raspberry-vanilla/android_external_mesa3d-rpi" remote="github"
+           revision="415ba21e117ac462be44fa21b8514d247992c116" upstream="android-17.0" />
+  <remove-project name="platform/external/rust/ninja-to-soong" />
+  <project path="external/rust/ninja-to-soong" name="raspberry-vanilla/android_external_rust_ninja-to-soong" remote="github"
+           revision="3024378d093629a8b646dc39fb2f04292d4bdc5b" upstream="android-17.0" />
 </manifest>

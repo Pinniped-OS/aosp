@@ -1,0 +1,4 @@
+service vendor.suspend_blocker-steller /apex/com.android.hardware.suspend_blocker.steller/bin/suspend_blocker_steller
+    class hal
+    group system
+    user root

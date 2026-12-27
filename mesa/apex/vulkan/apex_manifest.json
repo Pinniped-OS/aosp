@@ -1,5 +1,5 @@
 {
-    "name": "com.android.hardware.vulkan",
+    "name": "com.android.hardware.vulkan.mesa",
     "version": 1,
     "vendorBootstrap": true
 }

@@ -1,6 +1,12 @@
 # Init for Steller.
 #
 # The factory's initramfs has mounted the sealed root, /data and /metadata
-# and loaded every kernel module before Android's init runs, so there is no
-# fstab and no mount_all here. bootc's own services (finalize at shutdown,
-# the update check) are added by the factory's Linux stage, next to bootc.
+# and loaded every kernel module before Android's init runs, so nothing is
+# mounted here. bootc's own service is added by the factory's Linux stage,
+# next to bootc.
+
+# adb over the network, for a machine with no USB device port, when the
+# kernel command line asks: androidboot.steller.adb_tcp_port=5555. adb still
+# asks for the key to be accepted on screen.
+on property:ro.boot.steller.adb_tcp_port=*
+    setprop service.adb.tcp.port ${ro.boot.steller.adb_tcp_port}

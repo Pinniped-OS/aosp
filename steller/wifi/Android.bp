@@ -1,0 +1,81 @@
+// wpa_supplicant and hostapd as vendor APEXes, on the kernel's own nl80211
+// with no vendor driver library.
+//
+// Derived from Raspberry Vanilla's device/brcm/rpi5/wifi.
+// Copyright (C) 2025 KonstaKANG
+// SPDX-License-Identifier: Apache-2.0
+
+prebuilt_etc {
+    name: "android.hardware.wifi.hostapd-service.steller.rc",
+    src: "android.hardware.wifi.hostapd-service.rc",
+    installable: false,
+}
+
+prebuilt_etc {
+    name: "android.hardware.wifi.supplicant-service.steller.rc",
+    src: "android.hardware.wifi.supplicant-service.rc",
+    installable: false,
+}
+
+prebuilt_etc {
+    name: "p2p_supplicant_overlay.conf.steller",
+    src: "p2p_supplicant_overlay.conf",
+    filename: "p2p_supplicant_overlay.conf",
+    relative_install_path: "wifi",
+    installable: false,
+}
+
+prebuilt_etc {
+    name: "wpa_supplicant.conf.steller",
+    src: ":wpa_supplicant_template.conf",
+    filename: "wpa_supplicant.conf",
+    relative_install_path: "wifi",
+    installable: false,
+}
+
+prebuilt_etc {
+    name: "wpa_supplicant_overlay.conf.steller",
+    src: "wpa_supplicant_overlay.conf",
+    filename: "wpa_supplicant_overlay.conf",
+    relative_install_path: "wifi",
+    installable: false,
+}
+
+apex {
+    name: "com.android.hardware.wifi.hostapd.steller",
+    manifest: "apex_manifest_hostapd.json",
+    file_contexts: "apex_file_contexts_hostapd",
+    key: "com.android.hardware.key",
+    certificate: ":com.android.hardware.certificate",
+    updatable: false,
+    vendor: true,
+
+    binaries: [
+        "//external/wpa_supplicant_8/wpa_supplicant/wpa_supplicant:hostapd",
+    ],
+    prebuilts: [
+        "android.hardware.wifi.hostapd-service.steller.rc",
+        "android.hardware.wifi.hostapd.xml.prebuilt",
+    ],
+}
+
+apex {
+    name: "com.android.hardware.wifi.supplicant.steller",
+    manifest: "apex_manifest_supplicant.json",
+    file_contexts: "apex_file_contexts_supplicant",
+    key: "com.android.hardware.key",
+    certificate: ":com.android.hardware.certificate",
+    updatable: false,
+    vendor: true,
+
+    binaries: [
+        "//external/wpa_supplicant_8/wpa_supplicant/wpa_supplicant:wpa_supplicant",
+    ],
+    prebuilts: [
+        "android.hardware.wifi.supplicant-service.steller.rc",
+        "android.hardware.wifi.supplicant.xml.prebuilt",
+        "p2p_supplicant_overlay.conf.steller",
+        "wpa_supplicant.conf.steller",
+        "wpa_supplicant_overlay.conf.steller",
+    ],
+}

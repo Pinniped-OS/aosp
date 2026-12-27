@@ -1,8 +1,9 @@
 // Steller's Mesa, as an external project for ninja-to-soong.
 //
-// Translates a Mesa configured by gen-ninja.sh into an Android.bp. The
-// architecture comes from STELLER_ARCH (aarch64 or x86_64); the drivers
-// from drivers.sh. See README.md.
+// Translates a Mesa configured by gen-ninja.sh into an Android.bp, in
+// external/mesa3d-steller. The architecture comes from STELLER_ARCH (aarch64
+// or x86_64) and the drivers from drivers.sh, so the result is for one
+// architecture: generate again before building the other. See README.md.
 //
 // Derived from ninja-to-soong's src/project/mesa3d_rpi.rs.
 // Copyright 2025 ninja-to-soong authors
@@ -35,7 +36,7 @@ const MESON_GENERATED: &str = "meson_generated";
 
 // Each Vulkan driver Mesa may have built, and the name Android loads it by:
 // ro.hardware.vulkan=<name> finds vulkan.<name>.so. The module is
-// vulkan_<name>.
+// mesa3d-steller_vulkan_<name>.
 const VULKAN_DRIVERS: [(&str, &str); 6] = [
     ("src/amd/vulkan/libvulkan_radeon.so", "radeon"),
     ("src/broadcom/vulkan/libvulkan_broadcom.so", "broadcom"),
@@ -96,10 +97,7 @@ impl Mesa3DSteller {
 
 impl Project for Mesa3DSteller {
     fn get_name(&self) -> &'static str {
-        match arch().as_deref() {
-            Ok("x86_64") => "mesa3d-steller-x86_64",
-            _ => "mesa3d-steller-aarch64",
-        }
+        "mesa3d-steller"
     }
     fn get_android_path(&self) -> Result<PathBuf, String> {
         Ok(Path::new("external").join(self.get_name()))
@@ -152,7 +150,7 @@ impl Project for Mesa3DSteller {
             if build_ninja.contains(&format!("build {library}:")) {
                 targets.push(target!(
                     library,
-                    format!("vulkan_{name}"),
+                    format!("mesa3d-steller_vulkan_{name}"),
                     format!("vulkan.{name}")
                 ));
             }
@@ -224,12 +222,12 @@ impl Project for Mesa3DSteller {
                 SoongProp::VecStr(vec![String::from(RAW_DEFAULTS)]),
             );
 
-        // Both architectures define the same module names, so each lives in
-        // a namespace of its own and a product adds the one it is built for.
+        // No Soong namespace: minigbm's APEX takes dri_gbm and libgbm_mesa
+        // from here by name. The modules are for the one architecture this
+        // was generated for, and disabled for any other.
         let soong_arch = if arch == "aarch64" { "arm64" } else { "x86_64" };
         package
             .add_module(default_module)
-            .add_raw_prefix("soong_namespace {\n}\n")
             .add_raw_suffix(&format!(
                 r#"
 cc_defaults {{

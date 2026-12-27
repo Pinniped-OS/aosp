@@ -11,23 +11,39 @@ The design and the evidence for it are in the factory:
 
 ## State
 
-**Nothing here has been synced or built.** This is the first skeleton of
-step 1a, written from a working Android 17 device tree (Raspberry Vanilla's
-`device/brcm/rpi5`) and the factory's spike. Expect the first build to
-correct it. What is known to be missing:
+**Written, not yet built.** No AOSP checkout has had this in it: a build
+needs about 400 GB of disk and nobody has run one. Everything is written
+from a working Android 17 device tree (Raspberry Vanilla's
+`device/brcm/rpi5`), AOSP's own sources and the factory's spike, and the
+parts that can run without AOSP have been run:
 
-- **Mesa in the build.** Its Android build files can be generated, and
-  Mesa compiles for Android with the NDK on both architectures
-  ([mesa/README.md](mesa/README.md)). They aren't in the manifest yet, and
-  Soong hasn't built them.
-- Audio, Bluetooth, sensors, health and codecs in the hardware layer.
-- Policy: the spike's rules, and a domain for bootc
+| Part | Run? |
+|---|---|
+| Mesa: configure, compile with the NDK, generate `Android.bp` and APEXes, both architectures | Yes ([mesa/README.md](mesa/README.md)) |
+| Mesa built by Soong | No |
+| The product (`lunch`, `m`) | No |
+| `scripts/sync.sh`, `build.sh` as a whole, `export-root.sh` | No |
+| The factory's image build, installer and boot test | Yes, with AOSP's Cuttlefish build standing in for this product |
+
+So the first build is the first test, and it will find mistakes here:
+module names, policy that doesn't compile, a HAL the framework waits for.
+[The testing guide in the factory](https://github.com/Pinniped-OS/factory/blob/main/spikes/android/steller.md)
+goes from that build to QEMU and to a machine.
+
+Known gaps, none of which should stop a first boot:
+
+- Bluetooth, sensors and hardware video decoding have no HAL.
+- Audio is AOSP's default HAL, not one that knows ALSA UCM.
+- The system never suspends (a service holds a wake lock).
+- Policy for bootc is added by the factory, to a `userdebug` build
   ([steller/sepolicy](steller/sepolicy/README.md)).
-- The patch to AOSP's network eBPF programs ([patches](patches/README.md)).
-- A builder ([docs/builder.md](docs/builder.md)).
+- AOSP's network eBPF loader refuses kernels newer than it knows, so the
+  factory pairs this with Fedora 44's kernel, not the current one
+  ([patches](patches/README.md)).
+- No builder ([docs/builder.md](docs/builder.md)).
 
-Done means: a `user` build of `steller_x86_64` boots enforcing in QEMU on
-Fedora's current kernel, with a picture.
+Done, for step 1a, means: a `user` build of `steller_x86_64` boots
+enforcing in QEMU on Fedora's current kernel, with a picture.
 
 ## Layout
 
@@ -53,9 +69,11 @@ scripts/build.sh /srv/aosp x86_64 userdebug
 scripts/export-root.sh /srv/aosp x86_64 localhost/steller-android:x86_64
 ```
 
-Then, in the factory, the spike's Containerfile takes that image as
-`ANDROID`. AOSP's requirements apply: about 400 GB of disk and 64 GB of
-memory.
+`build.sh` generates Mesa's build files for the architecture first. Then,
+in the factory, the spike's Containerfile takes the exported image as
+`ANDROID` with `PAYLOAD=steller`. AOSP's requirements apply (about 400 GB of
+disk and 64 GB of memory), plus what Mesa's generation needs
+([docs/builder.md](docs/builder.md)).
 
 ## Licence
 
