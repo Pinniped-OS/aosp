@@ -1,0 +1,7 @@
+# Device nodes the hardware layer opens.
+/dev/dri/card*            0660   system     graphics
+/dev/dri/renderD*         0666   system     graphics
+/dev/snd/*                0660   system     audio
+/dev/rfkill               0660   bluetooth  bluetooth
+/dev/uhid                 0660   uhid       uhid
+/dev/uinput               0660   uhid       uhid

@@ -1,0 +1,6 @@
+# Init for Steller.
+#
+# The factory's initramfs has mounted the sealed root, /data and /metadata
+# and loaded every kernel module before Android's init runs, so there is no
+# fstab and no mount_all here. bootc's own services (finalize at shutdown,
+# the update check) are added by the factory's Linux stage, next to bootc.

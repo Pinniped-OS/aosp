@@ -1,0 +1,42 @@
+name: Build
+
+# By hand only, and only on the project's own builder: see docs/builder.md.
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: Architecture
+        type: choice
+        options: [x86_64, arm64]
+        default: x86_64
+      variant:
+        description: Build variant
+        type: choice
+        options: [userdebug, user]
+        default: userdebug
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: [self-hosted, aosp-builder]
+    timeout-minutes: 720
+    env:
+      AOSP_DIR: /srv/aosp
+      ARCH: ${{ inputs.arch }}
+      VARIANT: ${{ inputs.variant }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Sync AOSP
+        run: scripts/sync.sh "$AOSP_DIR"
+      - name: Build
+        run: scripts/build.sh "$AOSP_DIR" "$ARCH" "$VARIANT"
+      - name: Export the root
+        run: scripts/export-root.sh "$AOSP_DIR" "$ARCH" "localhost/steller-android:${ARCH}-${GITHUB_SHA}"
