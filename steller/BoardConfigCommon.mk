@@ -17,12 +17,15 @@ BOARD_USES_METADATA_PARTITION := true
 TARGET_COPY_OUT_VENDOR := vendor
 TARGET_COPY_OUT_PRODUCT := product
 TARGET_COPY_OUT_SYSTEM_EXT := system_ext
-TARGET_USERIMAGES_USE_EXT4 := true
-TARGET_USERIMAGES_SPARSE_EXT_DISABLED := true
-BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+# EROFS, as Cuttlefish's are: it can be read back into files without being
+# mounted (scripts/unpack-partitions.sh), which a container build can't do.
+# Nothing ever mounts these images, so the choice costs nothing at run time.
+TARGET_USERIMAGES_SPARSE_EROFS_DISABLED := true
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_EROFS_COMPRESSOR := lz4
 BOARD_FLASH_BLOCK_SIZE := 4096
 # Sizes only bound the build's images; nothing is flashed.
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 3221225472

@@ -13,7 +13,7 @@ builds (Treble):
 | Base | `system`, `system_ext`, `product` | The framework and its apps: generic AOSP. Different for a phone, a TV, a car. |
 | Hardware | `vendor`, `odm` | This repository's work: Mesa, the HALs, their policy. The same under every base. |
 
-`scripts/export-root.sh` gives each half as an image, with each partition a
+The [Containerfile](../Containerfile) gives each half as an image, with each partition a
 layer of its own, and the factory's image build puts a base, a hardware
 half and Fedora's kernel side together:
 
@@ -41,8 +41,8 @@ and their base half is generic AOSP. The factory's
 So a seal can be a prebuilt base and this repository's hardware half:
 
 ```sh
-STELLER_ONLY=hardware scripts/build.sh /srv/aosp x86_64 userdebug
-scripts/export-root.sh /srv/aosp x86_64 localhost/steller a17
+docker buildx build -f Containerfile --build-arg ONLY=hardware \
+    --target hardware -t localhost/steller-hardware:a17 .
 ```
 
 That builds the vendor partition and what it needs, not the framework, its

@@ -23,6 +23,8 @@ parts that can run without AOSP have been run:
 | Mesa built by Soong | No |
 | The product (`lunch`, `m`) | No |
 | `scripts/sync.sh`, `build.sh` as a whole, `export-root.sh` | No (its layer packing has, in the factory's importer) |
+| The Containerfile: the builder image, and from partition images to the seal's images | Yes, the second with Cuttlefish's partitions ([docs/builder.md](docs/builder.md)) |
+| The Containerfile's build stage | No |
 | The factory's image build, installer and boot test | Yes, with AOSP's Cuttlefish build standing in for this product |
 
 So the first build is the first test, and it will find mistakes here:
@@ -63,15 +65,27 @@ is a kernel, firmware and a kernel command line in the factory.
 
 ## Build
 
+As a container build, on a machine with Docker and the disk
+([docs/builder.md](docs/builder.md)):
+
+```sh
+docker buildx build -f Containerfile --target hardware -t localhost/steller-hardware:a17 .
+docker buildx build -f Containerfile --target base     -t localhost/steller-base:a17 .
+docker buildx build -f Containerfile --target android  -t localhost/steller:a17 .
+```
+
+Or with the scripts it runs, on a host set up for AOSP:
+
 ```sh
 scripts/sync.sh /srv/aosp
 scripts/build.sh /srv/aosp x86_64 userdebug
 scripts/export-root.sh /srv/aosp x86_64 localhost/steller a17
 ```
 
-The result is three images, each partition a layer: `localhost/steller:a17`
-and its two halves, `-base` and `-hardware`. `STELLER_ONLY=hardware` builds
-the second alone, for a seal on a prebuilt base: [docs/layers.md](docs/layers.md).
+Either way the result is three images, each partition a layer:
+`localhost/steller:a17` and its two halves, `-base` and `-hardware`.
+`ONLY=hardware` (`STELLER_ONLY=hardware` for the scripts) builds the second
+alone, for a seal on a prebuilt base: [docs/layers.md](docs/layers.md).
 
 `build.sh` generates Mesa's build files for the architecture first. Then,
 in the factory, the spike's Containerfile takes the exported image as

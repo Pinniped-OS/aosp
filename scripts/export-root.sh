@@ -13,7 +13,7 @@
 # gives only the second, to put on a base from elsewhere.
 #
 # The same thing spikes/android/import-cuttlefish.sh does for a Cuttlefish
-# build in the factory, for ext4 partition images. That one has been run;
+# build in the factory, by mounting the partition images. That one has been run;
 # this one hasn't, for want of a build.
 set -euo pipefail
 
