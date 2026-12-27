@@ -1,0 +1,4 @@
+{
+  // visible so that the Vulkan loader can see it
+  "visible": true
+}

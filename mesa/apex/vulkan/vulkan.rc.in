@@ -1,0 +1,4 @@
+# `on init` is the earliest trigger a bootstrap APEX's .rc can use.
+on init
+    setprop ro.hardware.vulkan @DRIVER@
+    setprop ro.vulkan.apex com.android.hardware.vulkan

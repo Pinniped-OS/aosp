@@ -26,9 +26,10 @@
            revision="845943676c6342d3fe65320b3e0629d6e37a5344" upstream="android-17.0" />
 
   <!--
-    Mesa: not here yet. AOSP's external/mesa3d builds only the software and
-    virtual drivers, and Raspberry Vanilla's fork only Broadcom's. Steller
-    needs a Mesa that builds llvmpipe and virgl first (QEMU), then iris,
-    radeonsi, freedreno, v3d and panfrost. See docs/hardware-layer.md.
+    Mesa: not here yet. mesa/ in this repository generates its Android build
+    files, one tree per architecture. They need a repository to live in:
+
+    <project path="external/mesa3d-steller-aarch64" name="Pinniped-OS/mesa" remote="github" revision="..." />
+    <project path="external/mesa3d-steller-x86_64" name="Pinniped-OS/mesa" remote="github" revision="..." />
   -->
 </manifest>

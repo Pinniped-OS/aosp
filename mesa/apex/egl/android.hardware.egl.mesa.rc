@@ -1,0 +1,5 @@
+# `on init` is the earliest trigger a bootstrap APEX's .rc can use.
+on init
+    setprop ro.egl.apex com.android.hardware.egl.mesa
+    setprop ro.hardware.egl mesa
+    setprop ro.opengles.version 196609

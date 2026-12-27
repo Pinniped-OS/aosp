@@ -1,0 +1,18 @@
+[constants]
+ndk_path = '${NDK_PATH}'
+toolchain = ndk_path / 'toolchains/llvm/prebuilt/linux-x86_64/bin'
+
+[binaries]
+ar = toolchain / 'llvm-ar'
+c = ['ccache', toolchain / '${ARCH}-linux-android${ANDROID_PLATFORM}-clang']
+cpp = ['ccache', toolchain / '${ARCH}-linux-android${ANDROID_PLATFORM}-clang++']
+c_ld = 'lld'
+cpp_ld = 'lld'
+strip = toolchain / 'llvm-strip'
+pkg-config = ['env', 'PKG_CONFIG_LIBDIR=/dev/null', '/usr/bin/pkg-config']
+
+[host_machine]
+system = 'android'
+cpu_family = '${ARCH}'
+cpu = '${ARCH}'
+endian = 'little'

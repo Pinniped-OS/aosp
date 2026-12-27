@@ -9,7 +9,7 @@ factory; a generic UEFI machine chooses at boot from its DRM driver's name.
 |---|---|---|
 | Composer | `drm_hwcomposer` | In the manifest (Raspberry Vanilla's fork, pinned). In `device.mk`. |
 | Allocator | minigbm, `gbm_mesa` backend | In the manifest (Raspberry Vanilla's fork, pinned). In `device.mk`. |
-| GL and Vulkan | Mesa: `llvmpipe` and `virgl` first, then `iris`, `radeonsi`, `freedreno`/`turnip`, `v3d`, `panfrost`/`panthor`, `lima` | **Missing.** The first thing to do. |
+| GL and Vulkan | Mesa, translated for Soong: see [mesa/README.md](../mesa/README.md) | Build files generated for both architectures; not built by Soong yet, and not in the manifest. Intel, Panfrost and radeonsi still to add. |
 | Wi-Fi | AOSP's HAL, `wpa_supplicant` on nl80211 | In `device.mk`. |
 | KeyMint, Gatekeeper | AOSP's software implementations | In `device.mk`. |
 | Power, thermal, USB | AOSP's defaults | In `device.mk`. |
@@ -23,14 +23,9 @@ factory; a generic UEFI machine chooses at boot from its DRM driver's name.
 ## Mesa
 
 AOSP's `external/mesa3d` has build files only for the software and virtual
-drivers. Raspberry Vanilla's fork builds Broadcom's. Steller needs one Mesa
-that builds all of the drivers above, as an EGL APEX and a Vulkan APEX with
-a variant per driver. Two routes, neither tried:
-
-- Upstream Mesa's own Android build (meson, cross-compiled), which GloDroid
-  uses.
-- Raspberry Vanilla's route: Mesa's ninja build translated to Soong, with
-  more drivers switched on.
+drivers. Steller's Mesa is upstream Mesa configured with the NDK and
+translated into Soong files by ninja-to-soong, Raspberry Vanilla's method.
+[mesa/README.md](../mesa/README.md) has what runs and what doesn't.
 
 ## Two things to settle in QEMU first
 

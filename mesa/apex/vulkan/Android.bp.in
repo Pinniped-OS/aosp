@@ -1,0 +1,41 @@
+// One Vulkan driver as a vendor APEX. generate.sh writes one of these for
+// each driver the configuration built, with @DRIVER@ filled in.
+//
+// Every driver's APEX carries the same APEX name, com.android.hardware.vulkan,
+// under a file name of its own, so a platform picks one on the kernel
+// command line:
+//   androidboot.vendor.apex.com.android.hardware.vulkan=com.android.hardware.vulkan.@DRIVER@
+// That is how Cuttlefish chooses between its HALs. Not built yet here.
+//
+// Derived from Raspberry Vanilla's external/mesa3d-rpi/apex/vulkan.
+// Copyright (C) 2025 KonstaKANG
+// SPDX-License-Identifier: Apache-2.0
+
+prebuilt_etc {
+    name: "android.hardware.vulkan.@DRIVER@.rc",
+    src: "android.hardware.vulkan.@DRIVER@.rc",
+    installable: false,
+}
+
+apex {
+    name: "com.android.hardware.vulkan.@DRIVER@",
+    manifest: "apex_manifest.json",
+    file_contexts: "apex_file_contexts",
+    key: "com.android.hardware.key",
+    certificate: ":com.android.hardware.certificate",
+    updatable: false,
+    vendor: true,
+    multi_install_skip_symbol_files: true,
+
+    native_shared_libs: [
+        "vulkan_@DRIVER@",
+    ],
+    prebuilts: [
+        "android.hardware.vulkan-linker-config",
+        "android.hardware.vulkan.@DRIVER@.rc",
+        "android.hardware.vulkan.compute-0.prebuilt.xml",
+        "android.hardware.vulkan.level-1.prebuilt.xml",
+        "android.hardware.vulkan.version-1_3.prebuilt.xml",
+        "android.software.vulkan.deqp.level-latest.prebuilt.xml",
+    ],
+}

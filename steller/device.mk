@@ -28,9 +28,8 @@ OVERRIDE_PRODUCT_COMPRESSED_APEX := false
 PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.disable_rename_eth0=1
 
-# Graphics: GBM allocator on Mesa, DRM composer. No Mesa package yet, so no
-# EGL or Vulkan APEX is listed and SurfaceFlinger has nothing to render
-# with. See docs/hardware-layer.md.
+# Graphics: GBM allocator on Mesa, DRM composer. Mesa's own APEXes are
+# listed per architecture, in steller_<arch>.mk.
 PRODUCT_PACKAGES += \
     com.android.hardware.graphics.allocator.minigbm_gbm_mesa \
     com.android.hardware.graphics.composer.drm_hwcomposer

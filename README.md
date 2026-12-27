@@ -16,8 +16,10 @@ step 1a, written from a working Android 17 device tree (Raspberry Vanilla's
 `device/brcm/rpi5`) and the factory's spike. Expect the first build to
 correct it. What is known to be missing:
 
-- **Mesa.** Without it there is nothing to render with. See
-  [docs/hardware-layer.md](docs/hardware-layer.md).
+- **Mesa in the build.** Its Android build files can be generated, and
+  Mesa compiles for Android with the NDK on both architectures
+  ([mesa/README.md](mesa/README.md)). They aren't in the manifest yet, and
+  Soong hasn't built them. Intel and Panfrost drivers are still to add.
 - Audio, Bluetooth, sensors, health and codecs in the hardware layer.
 - Policy: the spike's rules, and a domain for bootc
   ([steller/sepolicy](steller/sepolicy/README.md)).
@@ -37,6 +39,7 @@ This repository is checked out as `device/pinniped` in an AOSP tree.
 | `steller_x86_64/`, `steller_arm64/` | One board each: the architecture, nothing else |
 | `manifests/steller.xml` | What is added to and replaced in AOSP, each pinned to a commit |
 | `patches/` | Changes to AOSP's own projects |
+| `mesa/` | How Mesa's Android build files are generated |
 | `scripts/` | Sync, build, and export the root tree as an image |
 
 There is no kernel, boot image or bootloader here, and no board: a platform
