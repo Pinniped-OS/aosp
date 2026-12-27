@@ -20,7 +20,7 @@ if [ "${STELLER_SYNC:-}" != tree-only ]; then
     cp "${here}/manifests/steller.xml" .repo/local_manifests/steller.xml
     # -d: every project back at the manifest's revision, so that the patches
     # below, which a sync before this one left as commits, apply again.
-    repo sync -c -d --force-sync --no-tags --no-clone-bundle -j"$(nproc)"
+    repo sync -c -d --force-sync --no-tags --no-clone-bundle --retry-fetches=3 -j"${SYNC_JOBS:-$(nproc)}"
 fi
 
 # This repository is the device tree. Copied in from its checked-out commit

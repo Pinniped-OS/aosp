@@ -1,0 +1,131 @@
+name: Measure a build
+
+# What a build of Steller costs: time, disk and memory, phase by phase.
+# By hand only. It needs a GitHub-hosted larger runner, which an owner of
+# the organization creates (Settings, Actions, Runners) and which is billed
+# by the minute; give its label as the runner. See docs/builder.md.
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Label of the larger runner
+        type: string
+        required: true
+      only:
+        description: What to build
+        type: choice
+        options: [hardware, all]
+        default: hardware
+      arch:
+        description: Architecture
+        type: choice
+        options: [x86_64, arm64]
+        default: x86_64
+
+permissions:
+  contents: read
+
+concurrency:
+  group: measure
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ${{ inputs.runner }}
+    # A hosted runner's job ends at six hours whatever this says.
+    timeout-minutes: 355
+    env:
+      ARCH: ${{ inputs.arch }}
+      ONLY: ${{ inputs.only }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: The machine
+        run: |
+          # The work goes on whichever of / and /mnt has more room.
+          work=/
+          if [ -d /mnt ] && [ "$(df --output=avail /mnt | tail -1)" -gt "$(df --output=avail / | tail -1)" ]; then
+            work=/mnt
+          fi
+          sudo mkdir -p "$work/steller/aosp" "$work/steller/report"
+          sudo chown -R "$(id -u)" "$work/steller"
+          echo "WORK=$work/steller" >> "$GITHUB_ENV"
+          {
+            echo "## The machine"
+            echo "- $(nproc) processors, $(free -g | awk '/^Mem:/{print $2}') GB of memory"
+            echo "- $(df -BG --output=avail "$work" | tail -1 | tr -d ' ') free on $work"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: The builder image
+        run: docker buildx build -f Containerfile --target builder --load -t localhost/steller-builder:measure .
+
+      - name: Sync and build
+        # Short of the job's own limit, so that the steps after it still run.
+        timeout-minutes: 330
+        run: |
+          # Disk used and memory in use, every half minute, for the peaks.
+          (
+            while sleep 30; do
+              echo "$(date +%s) $(df -B1 --output=used "$WORK" | tail -1) $(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{print (t-a)*1024}' /proc/meminfo)"
+            done >> "$WORK/report/samples.txt"
+          ) &
+          sampler=$!
+          rc=0
+          docker run --rm -v "$PWD:/steller:ro" -v "$WORK/aosp:/aosp" -v "$WORK/report:/report" \
+            localhost/steller-builder:measure \
+            /steller/scripts/measure.sh /aosp "$ARCH" userdebug "$ONLY" /report || rc=$?
+          kill "$sampler" || true
+          exit "$rc"
+
+      - name: Report
+        if: always()
+        run: |
+          r="$WORK/report"
+          gb() { awk -v b="$1" 'BEGIN{printf "%.1f", b/1e9}'; }
+          {
+            echo "## Phases"
+            echo "| Phase | Time | Result |"
+            echo "|---|---|---|"
+            if [ -s "$r/phases.tsv" ]; then
+              while IFS=$'\t' read -r name secs rc; do
+                echo "| $name | $((secs / 3600))h $((secs % 3600 / 60))m | $([ "$rc" = 0 ] && echo passed || echo "failed ($rc)") |"
+              done < "$r/phases.tsv"
+            fi
+            echo
+            echo "A phase missing here was cut short or never started."
+            echo
+            echo "## Peaks"
+            if [ -s "$r/samples.txt" ]; then
+              first="$(head -1 "$r/samples.txt" | cut -d' ' -f2)"
+              disk="$(awk -v f="$first" '$2-f>m{m=$2-f} END{print m+0}' "$r/samples.txt")"
+              mem="$(awk '$3>m{m=$3} END{print m+0}' "$r/samples.txt")"
+              echo "- Disk, over what was used before: $(gb "$disk") GB"
+              echo "- Memory in use: $(gb "$mem") GB"
+            fi
+            echo
+            echo "## Sizes at the end"
+            echo "| What | GB |"
+            echo "|---|---|"
+            if [ -s "$r/sizes.tsv" ]; then
+              while IFS=$'\t' read -r what bytes; do
+                echo "| $what | $(gb "$bytes") |"
+              done < "$r/sizes.tsv"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          # The logs' ends, for a failure: the whole of them is in the artifact.
+          for log in sync build; do
+            [ -f "$r/$log.log" ] || continue
+            echo "::group::end of $log.log"
+            tail -n 150 "$r/$log.log"
+            echo "::endgroup::"
+          done
+
+      - name: Keep the report and the partition images
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: measure-${{ inputs.only }}-${{ inputs.arch }}
+          path: ${{ env.WORK }}/report
+          retention-days: 7

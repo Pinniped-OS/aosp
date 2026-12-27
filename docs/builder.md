@@ -74,6 +74,21 @@ sandbox's network: no `repo sync`, no `m`. Whether AOSP's own
 package list in `builder` is complete, and whether the build is content to
 run as root in a container, the first build will say.
 
+## Measuring
+
+Nobody knows yet what a build of the hardware half alone costs, and that
+decides what the builder has to be. `.github/workflows/measure.yml` finds
+out, on a GitHub-hosted larger runner: it syncs, builds
+(`scripts/measure.sh`), and reports each phase's time, the peak of disk
+and memory, and what each part of the tree takes, in the run's summary. A
+run that fails or is cut off at six hours still reports how far it got.
+The partition images and logs are kept as an artifact for a week.
+
+A larger runner is made by an owner of the organization (Settings,
+Actions, Runners, New GitHub-hosted runner) and billed by the minute; the
+workflow takes its label. For the first run, the largest disk on offer and
+64 GB of memory or more: the point is to find out how much less would do.
+
 ## The workflow
 
 `.github/workflows/build.yml` runs the same commands on a self-hosted
