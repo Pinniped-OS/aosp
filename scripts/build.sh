@@ -43,17 +43,15 @@ if [ "$(cat "${mesa}/.steller-arch" 2> /dev/null)" != "${mesa_arch}" ] || [ -n "
 fi
 
 cd "${aosp}"
-# The release configuration is lunch's middle word. A release tag has one
-# of its own (cp4a for 17.0.0_r2, in Raspberry Vanilla's instructions) and
-# not the development branch's trunk_staging, so it is looked up: the
-# tree's own, unless STELLER_RELEASE names one.
-release="${STELLER_RELEASE:-}"
-if [ -z "${release}" ]; then
-    release="$(find build/release/release_configs -maxdepth 1 -name '*.textproto' -printf '%f\n' 2> /dev/null |
-        sed 's/\.textproto$//' | grep -v -E '^(root|next|trunk|trunk_staging)$' | sort | tail -1)"
-    release="${release:-trunk_staging}"
+# The release configuration is lunch's middle word: cp4a for 17.0.0_r2, as
+# in Raspberry Vanilla's instructions. (A tree has dozens; the first run
+# that guessed one from their names guessed wrong.)
+release="${STELLER_RELEASE:-cp4a}"
+if [ ! -f "build/release/release_configs/${release}.textproto" ]; then
+    echo "No release configuration ${release} in this tree. It has:" >&2
+    find build/release/release_configs -maxdepth 1 -name '*.textproto' -printf '%f ' >&2
+    exit 1
 fi
-echo "Release configuration: ${release} (of: $(find build/release/release_configs -maxdepth 1 -name '*.textproto' -printf '%f ' 2> /dev/null))"
 # AOSP's setup script isn't written for these.
 set +eu
 # shellcheck disable=SC1091
