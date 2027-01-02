@@ -123,7 +123,7 @@ the AOSP build, to generate its build files ([mesa/README.md](../mesa/README.md)
 On Ubuntu 24.04 that has run with:
 
 ```sh
-sudo apt-get install -y ninja-build ccache pkg-config bison flex glslang-tools \
+sudo apt-get install -y ninja-build ccache pkg-config bison flex glslang-tools wget gettext-base \
     python3-mako python3-yaml python3-packaging python3-pip \
     llvm-20-dev libclang-20-dev libclang-cpp20-dev libclc-20-dev \
     libllvmspirvlib-20-dev spirv-tools libelf-dev libzstd-dev zlib1g-dev \

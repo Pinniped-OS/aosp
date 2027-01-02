@@ -41,10 +41,10 @@ ENV DEBIAN_FRONTEND=noninteractive
 # AOSP's own list for Ubuntu, then Mesa's (docs/builder.md). The LLVM
 # packages are for the Intel and Panfrost drivers' host tools.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        bison build-essential ca-certificates curl flex fontconfig git gnupg \
+        bison build-essential ca-certificates curl flex fontconfig gettext-base git gnupg \
         lib32z1-dev libc6-dev-i386 libgl1-mesa-dev libx11-dev libxml2-utils \
         openssh-client python3 python-is-python3 rsync unzip x11proto-core-dev \
-        xsltproc zip zlib1g-dev \
+        wget xsltproc zip zlib1g-dev \
         glslang-tools libclang-20-dev libclang-cpp20-dev libclc-20-dev \
         libdrm-dev libelf-dev libexpat1-dev libllvmspirvlib-20-dev libzstd-dev \
         llvm-20-dev ninja-build pkg-config python3-mako python3-packaging \

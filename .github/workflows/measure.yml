@@ -56,7 +56,7 @@ jobs:
             echo "## The machine"
             echo "- $(nproc) processors, $(free -g | awk '/^Mem:/{print $2}') GB of memory"
             echo "- $(df -BG --output=avail "$work" | tail -1 | tr -d ' ') free on $work"
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: The builder image
         run: docker buildx build -f Containerfile --target builder --load -t localhost/steller-builder:measure .
@@ -113,7 +113,7 @@ jobs:
                 echo "| $what | $(gb "$bytes") |"
               done < "$r/sizes.tsv"
             fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
           # The logs' ends, for a failure: the whole of them is in the artifact.
           for log in sync build; do
             [ -f "$r/$log.log" ] || continue

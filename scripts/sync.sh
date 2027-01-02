@@ -6,7 +6,9 @@
 # Needs repo, git, and about 150 GB for the checkout alone. Not run yet.
 set -euo pipefail
 
-AOSP_TAG="${AOSP_TAG:-android-17.0.0_r1}"
+# The tag Raspberry Vanilla's android-17.0 trees, which the manifest takes
+# the graphics stack from, are built against.
+AOSP_TAG="${AOSP_TAG:-android-17.0.0_r2}"
 here="$(cd "$(dirname "$0")/.." && pwd)"
 aosp="${1:?usage: sync.sh <aosp-dir>}"
 
