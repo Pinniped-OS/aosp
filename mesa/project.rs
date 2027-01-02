@@ -247,7 +247,11 @@ cc_defaults {{
     // For their headers, wherever a source includes them: which libraries
     // do is decided by rule in project.rs, and a rule can miss one.
     shared_libs: [
+        "libcutils",
+        "libexpat",
         "liblog",
+        "libnativewindow",
+        "libsync",
         "libz",
     ],
     product_variables: {{

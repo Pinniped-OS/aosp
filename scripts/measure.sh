@@ -62,7 +62,7 @@ if [ -z "${failed}" ]; then
         all) ;;
         *) echo "Unknown ${only}" >&2; exit 1 ;;
     esac
-    phase build "${here}/scripts/build.sh" "${aosp}" "${arch}" "${variant}" || failed=build
+    phase build env STELLER_KEEP_GOING=yes "${here}/scripts/build.sh" "${aosp}" "${arch}" "${variant}" || failed=build
     sizes
 fi
 

@@ -58,8 +58,13 @@ set +eu
 source build/envsetup.sh
 lunch "steller_${arch}-${release}-${variant}"
 set -eu
+# STELLER_KEEP_GOING=yes builds everything that can be built past a failure,
+# so that one run shows every error and not only the first.
+keep_going=""
+[ "${STELLER_KEEP_GOING:-no}" = yes ] && keep_going="-k 0"
+# shellcheck disable=SC2086 # keep_going is two words or none
 case "${STELLER_ONLY:-}" in
-    "") m -j"$(nproc)" ;;
-    hardware) m -j"$(nproc)" vendorimage ;;
+    "") m -j"$(nproc)" ${keep_going} ;;
+    hardware) m -j"$(nproc)" ${keep_going} vendorimage ;;
     *) echo "Unknown STELLER_ONLY=${STELLER_ONLY}" >&2; exit 1 ;;
 esac

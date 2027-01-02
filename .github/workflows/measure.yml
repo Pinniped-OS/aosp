@@ -121,6 +121,12 @@ jobs:
             tail -n 150 "$r/$log.log"
             echo "::endgroup::"
           done
+          # Every failed step, in the build's own words.
+          if [ -s "$r/error.log" ]; then
+            echo "::group::error.log"
+            head -c 400000 "$r/error.log"
+            echo "::endgroup::"
+          fi
 
       - name: Keep the report and the partition images
         if: always()
