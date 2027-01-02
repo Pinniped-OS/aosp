@@ -239,6 +239,9 @@ cc_defaults {{
             enabled: true,
         }},
     }},
+    // Mesa's own build doesn't make warnings errors; Soong's default does,
+    // and clang finds some in AMD's address library and in virgl.
+    cflags: ["-Wno-error"],
     header_libs: [
         "hwvulkan_headers",
         "libdrm_headers",
@@ -325,6 +328,16 @@ cc_defaults {{
             shared_libs.push("libui");
         }
 
+        // AMD's code includes libdrm's amdgpu.h wherever it talks to the
+        // kernel, not only in what links libdrm_amdgpu; the directory is
+        // named too, as Android's libdrm_amdgpu may not export it.
+        let mut include_dirs = Vec::new();
+        let target_path = path_to_string(target);
+        if target_path.contains("/amd/") || target_path.contains("radeon") {
+            shared_libs.push("libdrm_amdgpu");
+            include_dirs.push("external/libdrm/amdgpu");
+        }
+
         let mut srcs = Vec::new();
         if name == "lib_mesa_u_gralloc.a" {
             srcs.push("src/util/u_gralloc/u_gralloc_imapper5_api.cpp");
@@ -334,6 +347,7 @@ cc_defaults {{
             .add_prop("defaults", SoongProp::VecStr(vec![String::from(DEFAULTS)]))
             .extend_prop("cflags", cflags)?
             .extend_prop("shared_libs", shared_libs)?
+            .extend_prop("include_dirs", include_dirs)?
             .extend_prop("srcs", srcs)
     }
     fn map_lib(&self, library: &Path, kind: LibraryKind) -> Option<(PathBuf, LibraryKind)> {
